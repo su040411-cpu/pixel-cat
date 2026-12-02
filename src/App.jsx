@@ -10,9 +10,9 @@ const CATS = [
 
 const MEOWS = ['냥!', '냐옹~', '골골골…', '냥냥!', '미야~']
 const MAX_FOOD = 5
-const MINUTE = 60 * 1000
-const BASE_HUNGER_MS = 20 * MINUTE // at Lv.1, one step hungrier every 20 minutes
-const MIN_HUNGER_MS = 5 * MINUTE
+const SECOND = 1000
+const BASE_HUNGER_MS = 20 * SECOND // at Lv.1, one step hungrier every 20 seconds
+const MIN_HUNGER_MS = 5 * SECOND
 const HUNGER_SPEEDUP = 0.85 // each level gets hungry 15% sooner
 const PETS_PER_LEVEL = 10
 const MAX_LOG = 30
@@ -39,7 +39,7 @@ const rebaseFood = (cat, fromMs, toMs, now) => {
   return { food: Math.max(0, cat.food - steps), foodAt: now - partial * toMs }
 }
 
-function useNow(interval = 30000) {
+function useNow(interval = 1000) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), interval)
@@ -155,10 +155,6 @@ function CatCard({ cat, state, now, delay, onPet, onFeed }) {
                 ))}
               </span>
             </dd>
-          </div>
-          <div>
-            <dt>배고파지는 간격</dt>
-            <dd>{`${Math.round(hungerMs(level) / MINUTE)}분마다 1칸`}</dd>
           </div>
           <div>
             <dt>친밀도</dt>
@@ -346,8 +342,8 @@ function App() {
               <li>
                 <strong>밥 주기</strong>
                 <p>
-                  배부름은 5칸이고 Lv.1에서는 20분마다 1칸씩 줄어요. 레벨이 오를수록 더 많이 먹어서 빨리
-                  배고파져요(최소 5분).
+                  배부름은 5칸이고 Lv.1에서는 20초마다 1칸씩 줄어요. 레벨이 오를수록 더 많이 먹어서 빨리
+                  배고파져요(최소 5초).
                 </p>
               </li>
               <li>
