@@ -1,16 +1,22 @@
-# React + Vite
+# 픽셀 고양이
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+픽셀 고양이 치즈와 까망이를 쓰다듬고 밥을 주며 키우는 작은 웹사이트예요.
+React와 Vite로 만들었고, 휴대폰 화면을 먼저 생각한 반응형 디자인이에요.
 
-Currently, two official plugins are available:
+## 기능
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- 고양이를 누르거나 **쓰다듬기** 버튼을 누르면 쓰다듬은 횟수가 올라가고, 10번마다 친밀도 레벨이 올라요.
+- **밥 주기** 버튼으로 배부름(5칸)을 채워요. 배부름은 20분마다 1칸씩 줄어요.
+- 돌봄 기록을 고양이별로 볼 수 있어요.
+- 모든 기록은 브라우저(localStorage)에 저장돼요.
 
-## React Compiler
+## 실행
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+pnpm install
+pnpm dev
+```
 
-## Expanding the Oxlint configuration
+## 배포
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+`main` 브랜치에 올리면 GitHub Actions(`.github/workflows/deploy.yml`)가 빌드해서 GitHub Pages에 배포해요.
