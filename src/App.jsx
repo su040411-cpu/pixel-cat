@@ -10,16 +10,34 @@ const CATS = [
 
 const MEOWS = ['냥!', '냐옹~', '골골골…', '냥냥!', '미야~']
 const MAX_FOOD = 5
-const HUNGER_MS = 20 * 60 * 1000 // one step hungrier every 20 minutes
+const MINUTE = 60 * 1000
+const BASE_HUNGER_MS = 20 * MINUTE // at Lv.1, one step hungrier every 20 minutes
+const MIN_HUNGER_MS = 5 * MINUTE
+const HUNGER_SPEEDUP = 0.85 // each level gets hungry 15% sooner
 const PETS_PER_LEVEL = 10
 const MAX_LOG = 30
 
 const freshCats = () =>
   Object.fromEntries(CATS.map((c) => [c.id, { pets: 0, food: 3, foodAt: Date.now() }]))
 
+const levelOf = (pets) => 1 + Math.floor(pets / PETS_PER_LEVEL)
+
+// A cat that has grown a level eats more, so it gets hungry sooner.
+const hungerMs = (level) =>
+  Math.max(MIN_HUNGER_MS, Math.round(BASE_HUNGER_MS * HUNGER_SPEEDUP ** (level - 1)))
+
 // Food goes down while time passes, even with the page closed.
 const currentFood = (cat, now) =>
-  Math.max(0, cat.food - Math.floor((now - cat.foodAt) / HUNGER_MS))
+  Math.max(0, cat.food - Math.floor((now - cat.foodAt) / hungerMs(levelOf(cat.pets))))
+
+// When the hunger speed changes, carry over the food eaten so far and the
+// progress toward the next step, so the meter does not jump.
+const rebaseFood = (cat, fromMs, toMs, now) => {
+  const elapsed = Math.max(0, now - cat.foodAt)
+  const steps = Math.floor(elapsed / fromMs)
+  const partial = (elapsed - steps * fromMs) / fromMs
+  return { food: Math.max(0, cat.food - steps), foodAt: now - partial * toMs }
+}
 
 function useNow(interval = 30000) {
   const [now, setNow] = useState(() => Date.now())
@@ -66,7 +84,7 @@ function CatCard({ cat, state, now, delay, onPet, onFeed }) {
   const [fish, setFish] = useState([])
 
   const food = currentFood(state, Math.max(now, state.foodAt))
-  const level = 1 + Math.floor(state.pets / PETS_PER_LEVEL)
+  const level = levelOf(state.pets)
   const levelProgress = (state.pets % PETS_PER_LEVEL) / PETS_PER_LEVEL
 
   const burst = (setList, ms) => {
@@ -139,6 +157,10 @@ function CatCard({ cat, state, now, delay, onPet, onFeed }) {
             </dd>
           </div>
           <div>
+            <dt>배고파지는 간격</dt>
+            <dd>{`${Math.round(hungerMs(level) / MINUTE)}분마다 1칸`}</dd>
+          </div>
+          <div>
             <dt>친밀도</dt>
             <dd>
               <span
@@ -177,7 +199,15 @@ function App() {
     )
 
   const petCat = (id) => {
-    setCats((all) => ({ ...all, [id]: { ...all[id], pets: all[id].pets + 1 } }))
+    setCats((all) => {
+      const cat = all[id]
+      const pets = cat.pets + 1
+      const before = levelOf(cat.pets)
+      const after = levelOf(pets)
+      const food =
+        after === before ? {} : rebaseFood(cat, hungerMs(before), hungerMs(after), Date.now())
+      return { ...all, [id]: { ...cat, ...food, pets } }
+    })
     addLog(id, 'pet')
   }
 
@@ -315,7 +345,10 @@ function App() {
               </li>
               <li>
                 <strong>밥 주기</strong>
-                <p>배부름은 5칸이고 20분마다 1칸씩 줄어요. 다 비면 배고파해요.</p>
+                <p>
+                  배부름은 5칸이고 Lv.1에서는 20분마다 1칸씩 줄어요. 레벨이 오를수록 더 많이 먹어서 빨리
+                  배고파져요(최소 5분).
+                </p>
               </li>
               <li>
                 <strong>기록 저장</strong>
